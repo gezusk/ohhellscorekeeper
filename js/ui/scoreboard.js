@@ -49,7 +49,7 @@ export function scoreboard(app) {
     h('header', { class: 'top' }, btn('Home', () => app.up('/'), { 'data-k': 'home' }),
       h('h1', {}, over ? `${listNames(winning)} ${winning.length > 1 ? 'share the win' : 'wins'}` : 'Total scores',
         h('small', {}, n ? `After round ${n} of ${all}` : `No rounds yet, ${all} to play`)),
-      quitButton(app, game)),
+      btn('Rules', () => app.rules(), { 'data-k': 'rules' }), quitButton(app, game)),
     h('div', { class: 'fill' },
       rankList(app, game, 'Total scores', ({ playerId }) => ({
         deals: !over && playerId === dealer(game, n) && `Deals round ${n + 1}`,

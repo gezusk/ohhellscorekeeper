@@ -35,5 +35,6 @@ export function home(app) {
     h('nav', { class: 'go-rows', 'aria-label': 'Main' },
       row(app, '/history', 'History', state.games.length ? plural(state.games.length, 'game') : null),
       row(app, '/players', 'Players', state.players.length ? String(state.players.length) : null),
-      row(app, '/backup', 'Backup', null)))] };
+      row(app, '/backup', 'Backup', null),
+      h('button', { type: 'button', class: 'go-row', 'data-k': 'rules', onclick: () => app.rules() }, h('b', {}, 'Rules'))))] };
 }

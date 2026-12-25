@@ -1,6 +1,7 @@
 // Start-up, addresses, and everything the screens share.
 import { openStore } from './store.js';
 import { h, btn, refusalText } from './ui/dom.js';
+import { openRules } from './ui/rules.js';
 import { home } from './ui/home.js';
 import { newGame } from './ui/new-game.js';
 import { playerList, playerPage } from './ui/players.js';
@@ -105,6 +106,8 @@ export const app = {
     toastTimer = setTimeout(clearToast, label ? 7000 : 3500);
   },
   toastNext(...args) { toastWaiting = args; }, // shown once the next screen is up
+
+  rules() { openRules(app.state.current); },
 
   // Asks a question and gives back the chosen value, or null if it's dismissed.
   // choices: [value, label, class]. Three or more are stacked.

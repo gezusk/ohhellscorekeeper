@@ -244,9 +244,9 @@ test('Quit is on the game’s screens until every round is played', async ({ pag
   for (const path of ['/game', '/round/4', '/round/1']) {
     await openApp(page, path);
     const boxes = await page.locator('.top').evaluate(top => [...top.children].map(x => x.getBoundingClientRect()).map(r => [r.left, r.right, r.top + r.height / 2]));
-    expect(boxes, path).toHaveLength(3);
-    const [back, title, quit] = boxes;
-    expect(back[1] <= title[0] && title[1] <= quit[0] && Math.max(...boxes.map(b => b[2])) - Math.min(...boxes.map(b => b[2])) < 4, path).toBe(true);
+    expect(boxes, path).toHaveLength(4);
+    const [back, title, rules, quit] = boxes;
+    expect(back[1] <= title[0] && title[1] <= rules[0] && rules[1] <= quit[0] && Math.max(...boxes.map(b => b[2])) - Math.min(...boxes.map(b => b[2])) < 4, path).toBe(true);
     await expect(button(page, 'Quit this game')).toHaveText('Quit');
   }
   await openWith(page, tied, '/game');

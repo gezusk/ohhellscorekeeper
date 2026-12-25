@@ -87,11 +87,14 @@ export function enterRound(app, { id, n }) {
   const show = playerId => {
     ui.open = playerId;
     app.draw();
-    const opened = playerId && document.getElementById('row-' + playerId);
+    const opened = ui.open && document.getElementById('row-' + ui.open);
     if (!opened) return;
     // The bottom bar covers part of the page, and grows when its message needs more lines.
-    opened.style.scrollMarginBottom = `${document.querySelector('.bar').offsetHeight + 4}px`;
-    opened.scrollIntoView({ block: 'nearest' });
+    // When the whole row can't fit, the numbers matter most, so they're brought in last.
+    for (const part of [opened, opened.querySelector('.nums')]) {
+      part.style.scrollMarginBottom = `${document.querySelector('.bar').offsetHeight + 4}px`;
+      part.scrollIntoView({ block: 'nearest' });
+    }
   };
   const enter = (playerId, value) => {
     if (!round.change(s => (bidding ? setBid : setTricks)(s, i, playerId, value))) return;
@@ -153,7 +156,8 @@ export function enterRound(app, { id, n }) {
 
   return { body: [
     h('header', { class: 'top' }, btn('Back', () => app.up(round.parent), { 'data-k': 'back' }),
-      h('h1', {}, `Round ${n}`, h('small', {}, `${plural(cards, 'card')}. ${name(deals)} ${fixing ? 'dealt' : 'deals'}`)), round.quit()),
+      h('h1', {}, `Round ${n}`, h('small', {}, `${plural(cards, 'card')}. ${name(deals)} ${fixing ? 'dealt' : 'deals'}`)),
+      btn('Rules', () => app.rules(), { 'data-k': 'rules' }), round.quit()),
     h('div', { class: 'fill' }, order.map(line),
       fixing && round.changed && h('div', { class: 'inset gap' }, btn('Drop changes', drop, { class: 'btn wide', 'data-k': 'drop' }))),
     h('div', { class: 'bar' },
