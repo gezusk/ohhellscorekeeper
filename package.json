@@ -1,0 +1,14 @@
+{
+  "name": "ohhell",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@fontsource-variable/gabarito": "^6.0.0",
+    "@playwright/test": "^1.66.1"
+  }
+}
