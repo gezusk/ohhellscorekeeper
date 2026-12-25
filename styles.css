@@ -91,8 +91,6 @@ input,select{min-height:48px;border-radius:10px;border:2px solid var(--edge);bac
 .finishes li{width:38px;height:52px;border-radius:7px;border:2px solid var(--edge);display:grid;place-content:center;text-align:center;line-height:1;font-size:21px;font-weight:800}
 .finishes .won{background:#fff;color:var(--ink);border-color:#fff;box-shadow:0 3px 0 var(--ink)}
 .finishes small{display:block;font-size:11px;font-weight:700;line-height:1;text-align:center}
-.filter{display:grid;grid-template-columns:auto auto auto auto;gap:6px;margin:16px 0 4px}
-.filter .btn{padding:0 4px;font-size:16px}
 dl div{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:10px 0;border-bottom:2px solid var(--deep);align-items:baseline}
 dd{font-size:24px;font-weight:800;text-align:right}
 dl small{grid-column:1/-1;font-size:15px;color:var(--quiet)}
@@ -223,3 +221,9 @@ p.warn{margin-bottom:0}
 .rules h3 span{flex:none}
 .rules h3 .first{margin:0;font-size:13px;font-weight:800}
 @media (max-width:389px){.top{gap:6px}.top .btn{padding:0 9px}.top h1{font-size:23px}.top small{font-size:14px}}
+/* records */
+.filters{margin:12px 0}
+td{min-width:74px}
+dd .by{display:flex;gap:10px;justify-content:flex-end;align-items:baseline}
+dd .by small{grid-column:auto;font-weight:500}
+dd .text{min-width:48px;text-align:right;font-weight:800}
