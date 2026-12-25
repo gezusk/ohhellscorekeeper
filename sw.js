@@ -1,34 +1,65 @@
-const CACHE_NAME = "oh-hell-v1";
-const ASSETS = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
-  "https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js",
-  "https://cdn.tailwindcss.com"
+// Keeps a copy of the app on the device, so it opens with no connection.
+// A new version downloads in the background and waits until Update now is tapped.
+// tools/stamp.mjs fills in the next two values.
+const VERSION = 'b10c6016d8c6';
+const FILES = [
+  './',
+  'styles.css',
+  'manifest.json',
+  'logo.svg',
+  'icon-192.png',
+  'icon-512.png',
+  'fonts/gabarito-latin-ext.woff2',
+  'fonts/gabarito-latin.woff2',
+  'js/app.js',
+  'js/backup.js',
+  'js/rules.js',
+  'js/scoring.js',
+  'js/state.js',
+  'js/stats.js',
+  'js/store.js',
+  'js/ui/backup.js',
+  'js/ui/chart.js',
+  'js/ui/dom.js',
+  'js/ui/game-detail.js',
+  'js/ui/history.js',
+  'js/ui/home.js',
+  'js/ui/install.js',
+  'js/ui/new-game.js',
+  'js/ui/number-pad.js',
+  'js/ui/player-stats.js',
+  'js/ui/players.js',
+  'js/ui/quit.js',
+  'js/ui/round.js',
+  'js/ui/rules.js',
+  'js/ui/scoreboard.js',
 ];
 
-self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
-  self.skipWaiting();
+// Other apps can share this web address, so only ever touch our own copies.
+const PREFIX = 'ohhell-scorebook-';
+const CACHE = PREFIX + VERSION;
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
 });
 
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener("fetch", (e) => {
-  e.respondWith(
-    caches.match(e.request).then((cached) => cached || fetch(e.request))
-  );
+self.addEventListener('message', event => { if (event.data === 'update') self.skipWaiting(); });
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const { pathname } = new URL(request.url);
+    const home = new URL(self.registration.scope).pathname;
+    const found = pathname === home || pathname === home + 'index.html' ? await cache.match('./') : await cache.match(request, { ignoreSearch: true });
+    return found ?? fetch(request);
+  })());
 });

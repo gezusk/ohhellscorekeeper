@@ -1,4 +1,5 @@
 import { h, btn, minus, plural, listNames, nameOf } from './dom.js';
+import { installPanel, updateNotice } from './install.js';
 import { schedule, standings, winners, isComplete } from '../scoring.js';
 
 const REMIND_AFTER = 5;
@@ -27,11 +28,13 @@ export function home(app) {
   return { body: [h('main', { class: 'home' },
     h('div', { class: 'brand' }, h('img', { src: 'logo.svg', alt: '', width: 92, height: 92 }), h('div', {}, h('h1', {}, 'Oh Hell'), h('p', { class: 'lead' }, 'Score keeper'))),
     isNew && h('p', { class: 'hint' }, 'Keep score, with history and stats for everyone you play with. It all stays on this device.'),
+    updateNotice(),
     state.current && inProgress(app, state.current),
     btn('New game', () => app.navigate('/new'), { class: state.current ? 'btn wide tall' : 'btn go wide tall', 'data-k': 'new' }),
     unsaved >= REMIND_AFTER && h('section', { class: 'notice', 'aria-label': 'Backup reminder' },
       h('p', {}, `${plural(unsaved, 'game')} finished since your last backup. Clearing this browser’s data would erase them.`),
       btn('Back up now', () => app.navigate('/backup'))),
+    installPanel(app),
     h('nav', { class: 'go-rows', 'aria-label': 'Main' },
       row(app, '/history', 'History', state.games.length ? plural(state.games.length, 'game') : null),
       row(app, '/players', 'Players', state.players.length ? String(state.players.length) : null),

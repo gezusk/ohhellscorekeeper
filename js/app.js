@@ -2,6 +2,7 @@
 import { openStore } from './store.js';
 import { h, btn, refusalText } from './ui/dom.js';
 import { openRules } from './ui/rules.js';
+import { setUpInstall } from './ui/install.js';
 import { home } from './ui/home.js';
 import { newGame } from './ui/new-game.js';
 import { playerList, playerPage } from './ui/players.js';
@@ -155,5 +156,6 @@ history.scrollRestoration = 'manual';
 addEventListener('popstate', () => { leave(); arrive(true); });
 store.subscribe(app.draw);
 arrive();
+setUpInstall(app);
 keepAwake();
 document.addEventListener('visibilitychange', keepAwake);
