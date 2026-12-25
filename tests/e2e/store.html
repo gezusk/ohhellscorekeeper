@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Store test page</title>
+<script type="module">
+  import * as state from '/js/state.js';
+  import { openStore } from '/js/store.js';
+  window.state = state;
+  window.changes = 0;
+  window.store = await openStore();
+  window.store.subscribe(() => { window.changes += 1; });
+  window.ready = true;
+</script>
