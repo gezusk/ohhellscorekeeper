@@ -300,3 +300,20 @@ test('leaving with a question open drops the question', async ({ page }) => {
   await expect(page.locator('dialog')).toHaveCount(0);
   expect((await saved(page)).players.length).toBe(1);
 });
+
+// Some browsers paint their own light box over ours, which hides the white words.
+test('dropdowns are painted dark behind their white words', async ({ page }) => {
+  await openWith(page, { players: people('Ana', 'Ben'), games: [finished(['ana', 'ben'])] }, '/new');
+  const brightest = async select => {
+    const png = (await select.screenshot()).toString('base64');
+    return page.evaluate(async src => {
+      const i = new Image(); i.src = src; await i.decode();
+      const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }).getContext('2d');
+      c.drawImage(i, 0, 0);
+      return Math.max(...[0.15, 0.85].flatMap(y => [0.5, 0.7].map(x => Math.max(...c.getImageData(Math.round(i.width * x), Math.round(i.height * y), 1, 1).data.slice(0, 3)))));
+    }, 'data:image/png;base64,' + png);
+  };
+  for (const label of ['Round order', 'Scoring']) expect(await brightest(page.getByLabel(label)), label).toBeLessThan(90);
+  await openApp(page, '/history');
+  expect(await brightest(page.getByLabel('Player'))).toBeLessThan(90);
+});

@@ -44,7 +44,7 @@ export function backup(app) {
     if (!app.change(s => { result = addBackup(s, ui.file.data); return result.state; })) return;
     ui.file = null;
     app.draw();
-    app.toast(`${plural(result.added, 'game')} added${result.skipped ? `, ${result.skipped} already here` : ''}`);
+    app.toast(`${plural(result.added, 'game')} added${result.skipped ? `, ${result.skipped} already here` : ''}${result.inProgress === 'added' ? ', and the game in progress' : ''}`);
   };
   const replace = async () => {
     if (!await app.confirm({ title: 'Replace everything?', text: 'All players and games on this device are deleted and swapped for the ones in the file.', yes: 'Replace', no: 'Cancel' })) return;
@@ -54,9 +54,10 @@ export function backup(app) {
     app.draw();
     app.toast('Everything was replaced');
   };
-  const inside = ({ players, games, from, to }) => {
+  const holds = (players, games, inProgress) => listNames([plural(players, 'player'), plural(games, 'finished game'), inProgress && 'a game in progress'].filter(Boolean));
+  const inside = ({ players, games, inProgress, from, to }) => {
     const first = from && niceDate(from, true), last = to && niceDate(to, true);
-    return `${listNames([plural(players, 'player'), plural(games, 'finished game')])}${from ? (first === last ? `, from ${first}` : `, from ${first} to ${last}`) : ''}`;
+    return `${holds(players, games, inProgress)}${from ? (first === last ? `, from ${first}` : `, from ${first} to ${last}`) : ''}`;
   };
 
   return { body: [
@@ -64,13 +65,14 @@ export function backup(app) {
     h('main', {},
       h('p', { class: 'hint' }, 'Your players and games are only on this device. A backup is one file with all of it, for safekeeping or for moving to another phone.'),
       h('h2', {}, 'Save'),
-      h('p', { class: 'hint' }, `${listNames([plural(state.players.length, 'player'), plural(state.games.length, 'finished game')])} on this device.`),
+      h('p', { class: 'hint' }, `${holds(state.players.length, state.games.length, !!state.current)} on this device.`),
       btn('Save a backup', save, { class: 'btn go wide gap', 'data-k': 'save' }),
       h('h2', {}, 'Load'),
       h('label', { class: 'btn wide file' }, 'Choose a backup file', h('input', { type: 'file', 'data-k': 'file', onchange: load })),
       ui.file && !ui.file.ok && h('p', { class: 'warn gap', role: 'alert' }, REFUSED[ui.file.reason]),
       ui.file?.ok && h('section', { class: 'panel gap', 'aria-label': 'What’s in the file' },
         h('p', {}, h('b', {}, inside(ui.file.summary))),
+        addBackup(state, ui.file.data).inProgress === 'left' && h('p', {}, 'You have a game in progress here, so the one in the file will be left out.'),
         btn('Add to what’s here', add, { class: 'btn go wide', 'data-k': 'add' }),
         h('p', { class: 'small' }, 'Games already here are skipped, and players are matched by name.'),
         btn('Replace everything', replace, { class: 'btn wide', 'data-k': 'replace' })))] };

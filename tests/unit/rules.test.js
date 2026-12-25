@@ -24,6 +24,11 @@ test('the round orders are shown as the app deals them', () => {
   for (const order of Object.keys(ORDERS)) ok(text(byId(order)).includes(schedule(order, 4).join(', ')), order);
   ok(byId('maxDownUp').body.join(' ').includes('1-card round is played twice'));
 });
+test('the deal doesn’t claim every round differs from the last, because two round orders repeat one', () => {
+  const repeats = Object.keys(ORDERS).filter(o => schedule(o, 4).some((c, i, all) => c === all[i - 1]));
+  eq(repeats, ['maxDownUp', 'upMaxDown']);
+  ok(text(byId('deal')).includes('usually changes by one'));
+});
 test('the app’s own choices are marked', () => {
   for (const id of ['ties', 'ending-early', 'no-trump']) ok(byId(id).own, id);
   for (const id of ['bidding', 'dealer-bid', 'trump']) ok(!byId(id).own, id);

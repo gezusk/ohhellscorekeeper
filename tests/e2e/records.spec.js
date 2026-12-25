@@ -258,3 +258,40 @@ test('a backup can be chosen whatever type the phone thinks it is', async ({ pag
   await openWith(page, all, '/backup');
   await expect(page.getByLabel('Choose a backup file')).not.toHaveAttribute('accept');
 });
+
+test('deleting the only game of the player picked in History shows everyone’s games again', async ({ page }) => {
+  await openWith(page, { ...all, games: games.filter(g => g.id !== 'g2') }, '/history');
+  await page.getByLabel('Player').selectOption({ label: 'Ana' });
+  await expect(rows(page)).toHaveCount(1);
+  await rows(page).click();
+  await button(page, 'Delete this game').click();
+  await button(page, 'Delete').click();
+  await expect(page.getByLabel('Player')).toHaveValue('');
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page)).toContainText('Ben won');
+});
+
+test('moving to another phone brings the game in progress too', async ({ page }) => {
+  const current = game('now', ['ana', 'ben'], [round({ ana: [4, 4], ben: [5, 6] })]);
+  await openWith(page, { ...all, current }, '/backup');
+  await expect(page.getByText('4 players, 3 finished games and a game in progress on this device.')).toBeVisible();
+  const [file] = await Promise.all([page.waitForEvent('download'), button(page, 'Save a backup').click()]);
+  await expect(page.getByText('Backup saved')).toBeVisible();
+  const path = await file.path();
+  await openWith(page, { players: [], games: [], current: null }, '/backup');
+  await page.reload();
+  await page.getByLabel('Choose a backup file').setInputFiles(path);
+  await expect(page.getByText('4 players, 3 finished games and a game in progress')).toBeVisible();
+  await button(page, 'Add to what’s here').click();
+  await expect(page.locator('#toasts')).toHaveText('3 games added, and the game in progress');
+  await openApp(page, '/');
+  await expect(page.getByRole('region', { name: 'Game in progress' })).toContainText('Ana leads with 14');
+
+  await openWith(page, { players: people('Cal', 'Dee'), games: [], current: game('here', ['cal', 'dee'], []) }, '/backup');
+  await page.reload();
+  await page.getByLabel('Choose a backup file').setInputFiles(path);
+  await expect(page.getByText('You have a game in progress here, so the one in the file will be left out.')).toBeVisible();
+  await button(page, 'Add to what’s here').click();
+  await expect(page.locator('#toasts')).toHaveText('3 games added');
+  expect((await saved(page)).current.id).toBe('here');
+});

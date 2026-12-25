@@ -22,8 +22,9 @@ export function history(app) {
   const { state } = app;
   const ui = (app.ui.history ??= { filter: 'all', player: '' });
   const filter = filterFor(state, ui.filter);
-  const shown = newestFirst(state.games).filter(g => (filter === 'all' || g.scoring === filter) && (!ui.player || g.playerIds.includes(ui.player)));
   const players = state.players.filter(p => state.games.some(g => g.playerIds.includes(p.id))).sort((a, b) => a.name.localeCompare(b.name));
+  const who = players.some(p => p.id === ui.player) ? ui.player : ''; // their last game may have been deleted
+  const shown = newestFirst(state.games).filter(g => (filter === 'all' || g.scoring === filter) && (!who || g.playerIds.includes(who)));
   const set = change => { Object.assign(ui, change); app.draw(); };
   const header = h('header', { class: 'top' }, btn('Back', () => app.up('/'), { 'data-k': 'back' }), h('h1', {}, 'History'));
   if (!state.games.length) return { body: [header, h('main', {}, h('p', { class: 'hint' }, 'Finished games show up here, with every round. Tap Finish game after the last round, or Quit to stop early and save.'))] };
@@ -31,7 +32,7 @@ export function history(app) {
     filterRow(state, filter, value => set({ filter: value })),
     h('div', { class: 'pick' }, h('label', { for: 'who' }, 'Player'),
       h('select', { id: 'who', 'data-k': 'who', onchange: e => set({ player: e.target.value }) },
-        h('option', { value: '' }, 'Everyone'), players.map(p => h('option', { value: p.id, selected: ui.player === p.id }, p.name)))),
+        h('option', { value: '' }, 'Everyone'), players.map(p => h('option', { value: p.id, selected: who === p.id }, p.name)))),
     shown.length ? h('ol', { class: 'go-rows plain', 'aria-label': 'Finished games' }, shown.map(g => h('li', {},
       h('a', { class: 'go-row', href: `#/history/${g.id}`, onclick: e => { e.preventDefault(); app.navigate(`/history/${g.id}`); } },
         h('b', {}, resultText(app, g), h('small', {}, `${STYLES[g.scoring].name}, ${plural(g.playerIds.length, 'player')}${isComplete(g) ? '' : ', ended early'}`)),

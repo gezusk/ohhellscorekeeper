@@ -38,7 +38,7 @@ export const topics = [
   },
   {
     section: 'play', id: 'deal', title: 'The deal', keywords: 'shuffle dealer hand size cards each start',
-    body: ['The dealer shuffles and gives everyone the same number of cards. That number changes by one from round to round, and the app shows it at the top of the screen.', 'The first dealer is whoever is at the top of the seating order.'],
+    body: ['The dealer shuffles and gives everyone the same number of cards. That number usually changes by one each round, and the app shows it at the top of the screen.', 'The first dealer is whoever is at the top of the seating order.'],
   },
   {
     section: 'play', id: 'trump', title: 'Trump', keywords: 'trumps suit turn up flip beats',

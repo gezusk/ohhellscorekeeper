@@ -73,7 +73,7 @@ export function readBackup(text) {
   return {
     ok: true,
     data,
-    summary: { players: data.players.length, games: data.games.length, from: dates[0] ?? null, to: dates.at(-1) ?? null },
+    summary: { players: data.players.length, games: data.games.length, inProgress: data.current !== null, from: dates[0] ?? null, to: dates.at(-1) ?? null },
   };
 }
 
@@ -102,18 +102,22 @@ function matchPlayers(state, incoming) {
   return { players, ids };
 }
 
+// inProgress says what became of the file's game in progress: 'added', 'left' because there's one here already, or null for nothing to do.
 export function addBackup(state, data) {
   const { players, ids } = matchPlayers(state, data.players);
   const present = [...state.games, state.current].map(g => g?.id);
-  const fresh = data.games.filter(g => !present.includes(g.id)).map(g => ({
-    ...g,
-    playerIds: g.playerIds.map(id => ids.get(id)),
-    rounds: g.rounds.map(r => ({
-      entries: Object.fromEntries(Object.entries(r.entries).map(([id, entry]) => [ids.get(id), entry])),
-    })),
-  }));
+  const ourRound = r => ({ ...r, entries: Object.fromEntries(Object.entries(r.entries).map(([id, entry]) => [ids.get(id), entry])) });
+  const ourGame = g => ({ ...g, playerIds: g.playerIds.map(id => ids.get(id)), rounds: g.rounds.map(ourRound) });
+  const fresh = data.games.filter(g => !present.includes(g.id)).map(ourGame);
+  const waiting = data.current && !present.includes(data.current.id);
+  const inProgress = !waiting ? null : state.current ? 'left' : 'added';
+  const playing = inProgress === 'added' && {
+    current: ourGame(data.current),
+    drafts: Object.fromEntries(Object.entries(data.drafts).map(([i, draft]) => [i, ourRound(draft)])),
+  };
   return {
-    state: { ...state, players, games: [...state.games, ...fresh] },
+    state: { ...state, players, games: [...state.games, ...fresh], ...playing },
+    inProgress,
     added: fresh.length,
     skipped: data.games.length - fresh.length,
   };

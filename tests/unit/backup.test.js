@@ -34,8 +34,8 @@ test('writing, reading and replacing gives back the same state', () => {
   eq(replaceWithBackup(read.data), full());
 });
 test('the summary says what is inside', () => {
-  eq(readBackup(writeBackup(full())).summary, { players: 3, games: 2, from: '2026-01-03T11:00:00.000Z', to: '2026-02-01T11:00:00.000Z' });
-  eq(readBackup(writeBackup(emptyState())).summary, { players: 0, games: 0, from: null, to: null });
+  eq(readBackup(writeBackup(full())).summary, { players: 3, games: 2, inProgress: true, from: '2026-01-03T11:00:00.000Z', to: '2026-02-01T11:00:00.000Z' });
+  eq(readBackup(writeBackup(emptyState())).summary, { players: 0, games: 0, inProgress: false, from: null, to: null });
 });
 
 test('adding a file twice adds nothing the second time', () => {
@@ -67,7 +67,30 @@ test('adding leaves the game in progress and the settings alone', () => {
   const { state } = addBackup(mine, data({ ...emptyState(), players: [player('z', 'Zed'), player('c', 'Cal')], games: [game('new', ['z', 'c'], [round({ z: e(1, 1), c: e(1, 0) })])] }));
   eq([state.current, state.drafts, state.settings], [mine.current, mine.drafts, mine.settings]);
   eq(state.games.length, 3);
-  eq(addBackup(emptyState(), data(full())).state.current, null);
+});
+test('adding brings the game in progress when there isn’t one here, entries included', () => {
+  const mine = { ...emptyState(), players: [player('x', 'Ana')] };
+  const { state, inProgress } = addBackup(mine, data(full()));
+  eq(inProgress, 'added');
+  eq([state.current.id, state.current.playerIds, state.current.rounds], ['g3', ['x', 'c'], [round({ x: e(4, 4), c: e(0, 1) })]]);
+  eq(state.drafts, {
+    0: { phase: 'bids', entries: { x: e(5, 4), c: e(0, 1) } },
+    1: { phase: 'bids', entries: { x: e(0, null), c: e(null, null) } },
+  });
+  eq(readBackup(writeBackup(state)).ok, true);
+});
+test('a different game in progress here is kept, and the one in the file is reported as left out', () => {
+  const mine = { ...emptyState(), players: [player('c', 'Cal'), player('d', 'Dee')], current: game('here', ['c', 'd'], [], { finishedAt: null }) };
+  const { state, inProgress } = addBackup(mine, data(full()));
+  eq([state.current, state.drafts, inProgress], [mine.current, {}, 'left']);
+});
+test('a game in progress in the file that is already here is not brought back', () => {
+  eq(addBackup(full(), data(full())).inProgress, null);
+  const done = full();
+  const finished = { ...done, games: [...done.games, { ...done.current, finishedAt: '2026-03-01T11:00:00.000Z' }], current: null, drafts: {} };
+  const again = addBackup(finished, data(full()));
+  eq([again.state, again.inProgress], [finished, null]);
+  eq(addBackup(emptyState(), data(emptyState())).inProgress, null);
 });
 
 test('a Flip 7 backup is not one of ours', () => {
