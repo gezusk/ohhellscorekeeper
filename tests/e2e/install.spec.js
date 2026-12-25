@@ -54,3 +54,25 @@ test.describe('on an iPhone', () => {
     await expect(page.getByText('Add to Home Screen')).toHaveCount(0);
   });
 });
+
+const UNOFFICIAL = 'An unofficial score keeper, not associated with the makers of Oh Hell.';
+test('Home lists Backup last, then installing and the unofficial note at the bottom of the screen', async ({ page }) => {
+  await openWith(page, { players: people('Ana', 'Ben') });
+  await offer(page);
+  expect(await page.getByRole('navigation', { name: 'Main' }).locator('b').allTextContents()).toEqual(['History', 'Players', 'Rules', 'Backup']);
+  const box = async part => { const b = await part.boundingBox(); return [b.y, b.y + b.height]; };
+  const [list, install, note] = [await box(page.getByRole('navigation', { name: 'Main' })), await box(page.getByRole('region', { name: 'Install' })), await box(page.getByText(UNOFFICIAL))];
+  expect(list[1] < install[0] && install[1] < note[0]).toBe(true);
+  expect(915 - note[1]).toBeLessThan(40);
+  expect(install[0] - list[1]).toBeGreaterThan(100);
+});
+
+test('the unofficial note is at the bottom with nothing to install, and never covers the list', async ({ page }) => {
+  await openWith(page, { players: people('Ana', 'Ben') });
+  const note = page.getByText(UNOFFICIAL);
+  const bottom = async part => part.evaluate(x => x.getBoundingClientRect().bottom);
+  expect(915 - await bottom(note)).toBeLessThan(40);
+  await page.setViewportSize({ width: 360, height: 480 });
+  expect(await note.evaluate(x => x.getBoundingClientRect().top)).toBeGreaterThan(await bottom(page.getByRole('navigation', { name: 'Main' })));
+  expect(await noSideways(page)).toBe(true);
+});

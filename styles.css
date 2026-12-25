@@ -121,6 +121,7 @@ dialog::backdrop{background:rgb(29 27 46/.6)}
 .home h1{font-size:44px;font-weight:900}
 .home .lead{margin-top:-6px;font-size:19px}
 .home .resume{margin-top:0}
+.foot{margin-top:auto;display:grid;gap:14px}
 .home .resume{background:var(--table);border:2px solid var(--edge)}
 .resume .btn{flex:none}
 .notice{background:#fff;color:var(--ink);border-radius:12px;padding:12px;display:grid;gap:10px}

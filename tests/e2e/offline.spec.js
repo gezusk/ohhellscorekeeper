@@ -94,7 +94,7 @@ test('a new version waits for a tap, on Home only, and keeps the game', async ({
   await button(page, 'Back').click();
   await button(page, 'Home').click();
   await expect(page.getByText('A new version is ready')).toBeVisible();
-  await expect(page.getByText('Score keeper')).toBeVisible();
+  await expect(page.getByText('Score keeper', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => window.samePageStill)).toBe(true);
   await button(page, 'Update now').click();
   await expect(page.getByText('The new version')).toBeVisible();

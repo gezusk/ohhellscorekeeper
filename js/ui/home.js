@@ -34,10 +34,11 @@ export function home(app) {
     unsaved >= REMIND_AFTER && h('section', { class: 'notice', 'aria-label': 'Backup reminder' },
       h('p', {}, `${plural(unsaved, 'game')} finished since your last backup. Clearing this browser’s data would erase them.`),
       btn('Back up now', () => app.navigate('/backup'))),
-    installPanel(app),
     h('nav', { class: 'go-rows', 'aria-label': 'Main' },
       row(app, '/history', 'History', state.games.length ? plural(state.games.length, 'game') : null),
       row(app, '/players', 'Players', state.players.length ? String(state.players.length) : null),
-      row(app, '/backup', 'Backup', null),
-      h('button', { type: 'button', class: 'go-row', 'data-k': 'rules', onclick: () => app.rules() }, h('b', {}, 'Rules'))))] };
+      h('button', { type: 'button', class: 'go-row', 'data-k': 'rules', onclick: () => app.rules() }, h('b', {}, 'Rules')),
+      row(app, '/backup', 'Backup', null)),
+    h('div', { class: 'foot' }, installPanel(app),
+      h('p', { class: 'small' }, 'An unofficial score keeper, not associated with the makers of Oh Hell.')))] };
 }
