@@ -7,7 +7,7 @@
   --f:"Gabarito",ui-rounded,"Segoe UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
-body{font:500 17px/1.35 var(--f);background:var(--deep);color:#fff;-webkit-tap-highlight-color:transparent}
+body{font:500 17px/1.35 var(--f);overflow-wrap:anywhere;background:var(--deep);color:#fff;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--go);outline-offset:2px}
@@ -188,3 +188,21 @@ p.warn{margin-bottom:0}
 .top .btn{flex:none}
 .stack{display:grid;gap:10px}
 .ask .btn.go{border-color:var(--ink)}
+.toast:not(:has(button)){pointer-events:none;padding-right:16px}
+/* bids and tricks */
+.state{display:flex;align-items:center;gap:12px;padding-bottom:10px}
+.state p{flex:1;padding:0}
+.tally{flex:none;text-align:right;font-size:26px;font-weight:900;line-height:1}
+.tally small{display:block;font-size:14px;margin-top:3px}
+.seatrow>button.line{grid-template-columns:minmax(84px,auto) 1fr auto}
+.who small{display:block;font-size:15px;font-weight:500;color:var(--quiet);margin-top:3px}
+.nums{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px}
+.key.no{opacity:1;color:#fff;border-style:dashed;background:linear-gradient(to top right,transparent calc(50% - 1.5px),var(--edge) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+.made{min-height:64px;font-size:21px;width:100%}
+.made[aria-pressed=true]{background:#fff;border-color:#fff}
+/* a slot for each trick bid; it fills when the trick is taken, and extras stand apart */
+.slots{display:flex;justify-content:flex-end;gap:3px;min-width:0;overflow:hidden;padding-top:3px}
+.slots i{width:15px;height:22px;flex:0 1 15px;min-width:4px;border-radius:3px;border:2px solid var(--edge)}
+.slots .got{background:#fff;border-color:#fff}
+.slots .extra{background:var(--go);border-color:var(--go);transform:translateY(-3px)}
+.pts.miss{color:var(--quiet)}

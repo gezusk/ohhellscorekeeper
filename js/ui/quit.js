@@ -3,7 +3,7 @@ import { btn, listNames, minus, nameOf, plural } from './dom.js';
 import { schedule, standings, winners, isComplete } from '../scoring.js';
 import { draftChanged, discardCurrent, finishGame } from '../state.js';
 
-const roundNames = list => `${list.length > 1 ? 'rounds' : 'round'} ${listNames(list.map(i => String(i + 1)))}`;
+export const roundNames = list => `${list.length > 1 ? 'rounds' : 'round'} ${listNames(list.map(i => String(i + 1)))}`;
 
 // What finishing now would lose: bids for the next round, and fixes nobody saved.
 function dropped({ state }) {
