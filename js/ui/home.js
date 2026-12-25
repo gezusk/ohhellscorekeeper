@@ -26,7 +26,7 @@ export function home(app) {
   const isNew = !state.players.length && !state.games.length;
   const unsaved = state.settings.finishedSinceBackup;
   return { body: [h('main', { class: 'home' },
-    h('div', { class: 'brand' }, h('img', { src: 'logo.svg', alt: '', width: 92, height: 92 }), h('div', {}, h('h1', {}, 'Oh Hell'), h('p', { class: 'lead' }, 'Score keeper'))),
+    h('div', { class: 'brand' }, h('img', { src: 'logo.svg', alt: '', width: 126, height: 88 }), h('div', {}, h('h1', {}, 'Oh Hell'), h('p', { class: 'lead' }, 'Score keeper'))),
     isNew && h('p', { class: 'hint' }, 'Keep score, with history and stats for everyone you play with. It all stays on this device.'),
     updateNotice(),
     state.current && inProgress(app, state.current),

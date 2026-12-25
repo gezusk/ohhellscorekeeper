@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const inside = (root, folder, wanted) => readdirSync(join(root, folder), { recursive: true })
   .map(f => `${folder}/${f.replaceAll('\\', '/')}`).filter(f => wanted.test(f)).sort();
 
-export const appFiles = root => ['./', 'styles.css', 'manifest.json', 'logo.svg', 'icon-192.png', 'icon-512.png', ...inside(root, 'fonts', /\.woff2$/), ...inside(root, 'js', /\.js$/)];
+export const appFiles = root => ['./', 'styles.css', 'manifest.json', 'logo.svg', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', ...inside(root, 'fonts', /\.woff2$/), ...inside(root, 'js', /\.js$/)];
 
 export function stampFor(root) {
   const files = appFiles(root);

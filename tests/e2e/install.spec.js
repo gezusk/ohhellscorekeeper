@@ -13,10 +13,10 @@ test('the manifest is complete and every icon is the size it says', async ({ pag
   await openApp(page);
   const m = await (await request.get('/manifest.json')).json();
   expect([m.name, m.short_name, m.display, m.start_url, m.theme_color, m.background_color]).toEqual(['Oh Hell Score Keeper', 'Oh Hell', 'standalone', './index.html', '#1a1a2e', '#1a1a2e']);
-  expect(m.icons.map(i => [i.src, i.sizes])).toEqual([['icon-192.png', '192x192'], ['icon-512.png', '512x512']]);
+  expect(m.icons.map(i => [i.src, i.sizes, i.purpose])).toEqual([['icon-192.png', '192x192', undefined], ['icon-512.png', '512x512', undefined], ['icon-maskable-512.png', '512x512', 'maskable']]);
   const size = src => page.evaluate(async src => { const i = new Image(); i.src = src; await i.decode(); return `${i.naturalWidth}x${i.naturalHeight}`; }, src);
   for (const i of m.icons) expect(await size(i.src)).toBe(i.sizes);
-  expect(await size(await page.locator('link[rel=apple-touch-icon]').getAttribute('href'))).toBe('192x192');
+  expect(await size(await page.locator('link[rel=apple-touch-icon]').getAttribute('href'))).toBe('180x180');
   await expect(page.locator('meta[name=apple-mobile-web-app-title]')).toHaveAttribute('content', 'Oh Hell');
 });
 
@@ -74,5 +74,33 @@ test('the unofficial note is at the bottom with nothing to install, and never co
   expect(915 - await bottom(note)).toBeLessThan(40);
   await page.setViewportSize({ width: 360, height: 480 });
   expect(await note.evaluate(x => x.getBoundingClientRect().top)).toBeGreaterThan(await bottom(page.getByRole('navigation', { name: 'Main' })));
+  expect(await noSideways(page)).toBe(true);
+});
+
+test('no corner of the icons a phone cuts to shape is see-through, and the drawing stays inside Android’s circle', async ({ page }) => {
+  await openApp(page);
+  const look = src => page.evaluate(async src => {
+    const i = new Image(); i.src = src; await i.decode();
+    const n = i.width, c = Object.assign(document.createElement('canvas'), { width: n, height: n }).getContext('2d');
+    c.drawImage(i, 0, 0);
+    const d = c.getImageData(0, 0, n, n).data, back = [...d.slice(0, 3)];
+    let clear = false, outside = 0;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const k = 4 * (y * n + x);
+      if (d[k + 3] < 255) clear = true;
+      if (Math.hypot(x - n / 2, y - n / 2) > 0.4 * n && back.some((v, j) => Math.abs(v - d[k + j]) > 24)) outside++;
+    }
+    return { clear, outside };
+  }, src);
+  expect(await look('icon-maskable-512.png')).toEqual({ clear: false, outside: 0 });
+  expect((await look('apple-touch-icon.png')).clear).toBe(false);
+});
+
+test('the picture on Home fits beside the name on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await openApp(page);
+  const box = await page.locator('.brand img').boundingBox(), name = await page.getByRole('heading', { name: 'Oh Hell' }).boundingBox();
+  expect(box.width).toBeGreaterThan(110);
+  expect(box.x + box.width).toBeLessThanOrEqual(name.x);
   expect(await noSideways(page)).toBe(true);
 });

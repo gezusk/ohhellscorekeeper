@@ -20,6 +20,7 @@ It is plain HTML, CSS and JavaScript, with no build step. Node 22 or later is on
     node tools/serve.mjs        # http://localhost:8179
     npm test                    # scoring, saving, stats and rules
     npm run test:e2e            # the screens, in Chromium and WebKit
+    node tools/icons.mjs        # only when the icon drawing changes
     node tools/stamp.mjs        # after any change, before publishing
 
 `tools/stamp.mjs` updates the offline file list and version, which is how installed copies find out about an update. The tests fail if it was forgotten.

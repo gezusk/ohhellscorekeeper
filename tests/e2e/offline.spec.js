@@ -13,7 +13,7 @@ const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
 const test = base.extend({
   site: async ({}, use) => {
     const folder = await mkdtemp(join(tmpdir(), 'ohhell-'));
-    for (const f of ['index.html', 'styles.css', 'sw.js', 'manifest.json', 'logo.svg', 'icon-192.png', 'icon-512.png', 'js', 'fonts']) await cp(join(project, f), join(folder, f), { recursive: true });
+    for (const f of ['index.html', 'styles.css', 'sw.js', 'manifest.json', 'logo.svg', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'js', 'fonts']) await cp(join(project, f), join(folder, f), { recursive: true });
     let on = true;
     const server = createServer(async (req, res) => {
       if (!on) { req.socket.destroy(); return; }

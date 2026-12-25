@@ -1,12 +1,10 @@
 import { test } from 'node:test';
 import { deepStrictEqual as eq, ok } from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { appFiles, stampFor } from '../../tools/stamp.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const ICONS = ['67b3058388cbccab', '77e2c545c4fc2a6d'];
 const text = f => readFileSync(root + f, 'utf8');
 
 test('the saved-for-offline list and version are up to date (if not, run: node tools/stamp.mjs)', () => {
@@ -29,8 +27,9 @@ test('addresses are relative, and nothing comes from another site', () => {
     eq([f, outside, /(?:href|src|url|from|register|import)\s*[=(]?\s*["'(]\/[^/]/.test(text(f))], [f, [], false]);
   }
 });
-test('the address is the new one, and the home screen icons are the ones people already have', () => {
-  eq(text('CNAME').trim(), 'ohhell.ezellpc.com');
-  const print = f => createHash('sha256').update(readFileSync(root + f)).digest('hex').slice(0, 16);
-  eq([print('icon-192.png'), print('icon-512.png')], ICONS);
+test('the address is the new one', () => eq(text('CNAME').trim(), 'ohhell.ezellpc.com'));
+test('the icon files are the current drawing (if not, run: node tools/icons.mjs)', async () => {
+  const { drawings } = await import('../../tools/icons.mjs');
+  eq(Object.keys(drawings), ['icon.svg', 'logo.svg']);
+  for (const [f, drawing] of Object.entries(drawings)) eq(text(f).replaceAll('\r\n', '\n'), drawing, f);
 });
